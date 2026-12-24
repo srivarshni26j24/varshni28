@@ -241,6 +241,14 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 ListTile(
+                  leading: _LeadingIcon(icon: Icons.fact_check_rounded),
+                  title: const Text('My Procedure Tracker'),
+                  subtitle: const Text('View checklists and saved progress'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.push(AppRoutes.applications),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: _LeadingIcon(icon: Icons.help_outline_rounded),
                   title: const Text('Help & Frequently Asked Questions'),
                   subtitle: const Text('How BENIVO works and civic disclaimer'),

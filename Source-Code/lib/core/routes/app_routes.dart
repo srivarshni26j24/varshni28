@@ -8,6 +8,7 @@ class AppRoutes {
   static const String services = '/services';
   static const String serviceDetail = 'detail'; // /services/:serviceId
   static const String serviceChecklist = 'checklist'; // /services/:serviceId/checklist
+  static const String quiz = '/quiz';
   static const String applications = '/applications';
   static const String applicationDetail = 'record'; // /applications/:recordId
   static const String profile = '/profile';

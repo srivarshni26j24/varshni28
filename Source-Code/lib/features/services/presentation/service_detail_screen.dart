@@ -11,13 +11,27 @@ import '../../../shared/widgets/info_badge.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../state/services_provider.dart';
 
-class ServiceDetailScreen extends StatelessWidget {
+class ServiceDetailScreen extends StatefulWidget {
   const ServiceDetailScreen({
     super.key,
     required this.serviceId,
   });
 
   final String serviceId;
+
+  @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ServicesProvider>().recordServiceView(widget.serviceId);
+    });
+  }
 
   Future<void> _openPortal(BuildContext context, String url) async {
     final uri = Uri.tryParse(url);
@@ -37,7 +51,7 @@ class ServiceDetailScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final provider = context.watch<ServicesProvider>();
-    final service = provider.getServiceById(serviceId);
+    final service = provider.getServiceById(widget.serviceId);
 
     if (service == null) {
       return Scaffold(

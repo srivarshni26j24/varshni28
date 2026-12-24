@@ -12,6 +12,7 @@ class AppConstants {
   static const String keyThemeMode = 'benivo_theme_mode';
   static const String keyLargeText = 'benivo_large_text';
   static const String keyBookmarkedServices = 'benivo_bookmarked_services';
+  static const String keyRecentlyViewedServices = 'benivo_recently_viewed';
   static const String keyApplicationRecords = 'benivo_application_records';
 
   // General civic disclaimer

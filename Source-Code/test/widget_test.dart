@@ -114,7 +114,7 @@ void main() {
       await tester.tap(find.text('Explore as Guest'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Browse by Topic'), findsOneWidget);
+      expect(find.text('Hello, Guest!'), findsOneWidget);
       expect(storage.getBool('benivo_guest_mode'), isTrue);
     });
 
@@ -156,11 +156,12 @@ void main() {
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Browse by Topic'), findsOneWidget);
+      expect(find.text('Welcome back!'), findsOneWidget);
       expect(storage.getBool('benivo_onboarding_complete'), isTrue);
     });
 
-    testWidgets('renders home shell and switches bottom navigation tabs',
+    testWidgets(
+        'renders home dashboard sections and switches Home, Explore, Quiz, Profile tabs',
         (tester) async {
       SharedPreferences.setMockInitialValues({
         'benivo_onboarding_complete': true,
@@ -176,21 +177,62 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('BENIVO'), findsOneWidget);
-      expect(find.text('Browse by Topic'), findsOneWidget);
+      expect(find.text('Welcome back!'), findsOneWidget);
+      expect(find.text('Government Scheme Categories'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
 
-      await tester.tap(find.text('Services'));
+      // Scroll down through each dashboard section in order
+      await tester.scrollUntilVisible(
+        find.text('Popular Topics'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Popular Topics'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Recently Viewed'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Recently Viewed'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Quick Reference'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Quick Reference'), findsOneWidget);
+
+      // Switch to Explore tab
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Explore'),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.text('Government Services'), findsOneWidget);
+      expect(find.text('Explore Schemes & Services'), findsOneWidget);
 
-      await tester.tap(find.text('Tracker'));
+      // Switch to Quiz tab and answer Question 1
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Quiz'),
+        ),
+      );
       await tester.pumpAndSettle();
-      expect(find.text('Procedure Tracker'), findsOneWidget);
+      expect(find.text('Question 1 of 4'), findsOneWidget);
 
-      await tester.tap(find.text('Profile'));
+      // Switch to Profile tab
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('Profile'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text('Profile & Settings'), findsOneWidget);
       expect(find.text('Larger Reading Text'), findsOneWidget);
-      expect(find.byType(NavigationBar), findsOneWidget);
     });
   });
 }

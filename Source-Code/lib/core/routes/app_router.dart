@@ -9,6 +9,7 @@ import '../../features/onboarding/presentation/splash_screen.dart';
 import '../../features/onboarding/presentation/welcome_screen.dart';
 import '../../features/profile/presentation/help_support_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/quiz/presentation/quiz_screen.dart';
 import '../../features/services/presentation/document_checklist_screen.dart';
 import '../../features/services/presentation/service_detail_screen.dart';
 import '../../features/services/presentation/services_screen.dart';
@@ -17,12 +18,11 @@ import 'app_routes.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final _homeNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'home');
-final _servicesNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'services');
-final _applicationsNavigatorKey =
-    GlobalKey<NavigatorState>(debugLabel: 'applications');
+final _exploreNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'explore');
+final _quizNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'quiz');
 final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
 
-/// Smooth fade + gentle upward slide transition for sub-screens.
+/// Smooth fade + gentle slide transition for sub-screens.
 CustomTransitionPage<void> _smoothSlidePage({
   required GoRouterState state,
   required Widget child,
@@ -100,6 +100,29 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
           child: const OnboardingScreen(),
         ),
       ),
+      GoRoute(
+        path: AppRoutes.applications,
+        name: 'applications',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) => _smoothSlidePage(
+          state: state,
+          child: const ApplicationsScreen(),
+        ),
+        routes: [
+          GoRoute(
+            path: ':recordId',
+            name: AppRoutes.applicationDetail,
+            parentNavigatorKey: _rootNavigatorKey,
+            pageBuilder: (context, state) {
+              final recordId = state.pathParameters['recordId'] ?? '';
+              return _smoothSlidePage(
+                state: state,
+                child: ApplicationDetailScreen(recordId: recordId),
+              );
+            },
+          ),
+        ],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShellScaffold(navigationShell: navigationShell);
@@ -116,11 +139,11 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
             ],
           ),
           StatefulShellBranch(
-            navigatorKey: _servicesNavigatorKey,
+            navigatorKey: _exploreNavigatorKey,
             routes: [
               GoRoute(
                 path: AppRoutes.services,
-                name: 'services',
+                name: 'explore',
                 builder: (context, state) => const ServicesScreen(),
                 routes: [
                   GoRoute(
@@ -156,26 +179,12 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
             ],
           ),
           StatefulShellBranch(
-            navigatorKey: _applicationsNavigatorKey,
+            navigatorKey: _quizNavigatorKey,
             routes: [
               GoRoute(
-                path: AppRoutes.applications,
-                name: 'applications',
-                builder: (context, state) => const ApplicationsScreen(),
-                routes: [
-                  GoRoute(
-                    path: ':recordId',
-                    name: AppRoutes.applicationDetail,
-                    parentNavigatorKey: _rootNavigatorKey,
-                    pageBuilder: (context, state) {
-                      final recordId = state.pathParameters['recordId'] ?? '';
-                      return _smoothSlidePage(
-                        state: state,
-                        child: ApplicationDetailScreen(recordId: recordId),
-                      );
-                    },
-                  ),
-                ],
+                path: AppRoutes.quiz,
+                name: 'quiz',
+                builder: (context, state) => const QuizScreen(),
               ),
             ],
           ),

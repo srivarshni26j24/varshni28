@@ -50,7 +50,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Government Services'),
+        title: const Text('Explore Schemes & Services'),
       ),
       body: Column(
         children: [

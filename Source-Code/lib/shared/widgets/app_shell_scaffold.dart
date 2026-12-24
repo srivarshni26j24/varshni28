@@ -1,8 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Persistent bottom navigation bar with crisp icons, readable labels,
-/// and a soft blue active indicator pill.
+/// Persistent bottom navigation bar for Home, Explore, Quiz, and Profile.
 class AppShellScaffold extends StatelessWidget {
   const AppShellScaffold({
     super.key,
@@ -53,14 +52,14 @@ class AppShellScaffold extends StatelessWidget {
               label: 'Home',
             ),
             NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined),
-              selectedIcon: Icon(Icons.grid_view_rounded),
-              label: 'Services',
+              icon: Icon(Icons.explore_outlined),
+              selectedIcon: Icon(Icons.explore_rounded),
+              label: 'Explore',
             ),
             NavigationDestination(
-              icon: Icon(Icons.fact_check_outlined),
-              selectedIcon: Icon(Icons.fact_check_rounded),
-              label: 'Tracker',
+              icon: Icon(Icons.quiz_outlined),
+              selectedIcon: Icon(Icons.quiz_rounded),
+              label: 'Quiz',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline_rounded),

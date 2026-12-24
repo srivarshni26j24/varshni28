@@ -10,7 +10,8 @@ import '../data/models/government_service.dart';
 import '../data/models/service_category.dart';
 import '../data/repositories/service_repository.dart';
 
-/// Manages catalog browsing, bookmarks, and tracked application checklists.
+/// Manages catalog browsing, bookmarks, recently viewed guides, and tracked
+/// application checklists.
 class ServicesProvider extends ChangeNotifier {
   ServicesProvider({
     required this._repository,
@@ -23,14 +24,18 @@ class ServicesProvider extends ChangeNotifier {
   final LocalStorageService _storage;
   final Uuid _uuid = const Uuid();
 
+  static const int _maxRecentlyViewed = 5;
+
   String _searchQuery = '';
   String? _selectedCategoryId;
   Set<String> _bookmarkedIds = <String>{};
+  List<String> _recentlyViewedIds = <String>[];
   List<ApplicationRecord> _records = <ApplicationRecord>[];
 
   String get searchQuery => _searchQuery;
   String? get selectedCategoryId => _selectedCategoryId;
   Set<String> get bookmarkedIds => Set.unmodifiable(_bookmarkedIds);
+  List<String> get recentlyViewedIds => List.unmodifiable(_recentlyViewedIds);
   List<ApplicationRecord> get records => List.unmodifiable(_records);
 
   List<ServiceCategory> get categories => _repository.getCategories();
@@ -46,6 +51,18 @@ class ServicesProvider extends ChangeNotifier {
       .map(_repository.getServiceById)
       .whereType<GovernmentService>()
       .toList();
+
+  List<GovernmentService> get recentlyViewedServices => _recentlyViewedIds
+      .map(_repository.getServiceById)
+      .whereType<GovernmentService>()
+      .toList();
+
+  int getServiceCountForCategory(String categoryId) {
+    return _repository
+        .getAllServices()
+        .where((service) => service.categoryId == categoryId)
+        .length;
+  }
 
   GovernmentService? getServiceById(String id) => _repository.getServiceById(id);
   ServiceCategory? getCategoryById(String id) => _repository.getCategoryById(id);
@@ -79,6 +96,32 @@ class ServicesProvider extends ChangeNotifier {
   void clearFilters() {
     _searchQuery = '';
     _selectedCategoryId = null;
+    notifyListeners();
+  }
+
+  Future<void> recordServiceView(String serviceId) async {
+    if (_repository.getServiceById(serviceId) == null) return;
+    final updated = List<String>.from(_recentlyViewedIds)
+      ..remove(serviceId)
+      ..insert(0, serviceId);
+    if (updated.length > _maxRecentlyViewed) {
+      updated.removeRange(_maxRecentlyViewed, updated.length);
+    }
+    if (listEquals(updated, _recentlyViewedIds)) return;
+    _recentlyViewedIds = updated;
+    await _storage.setStringList(
+      AppConstants.keyRecentlyViewedServices,
+      _recentlyViewedIds,
+    );
+    notifyListeners();
+  }
+
+  Future<void> clearRecentlyViewed() async {
+    _recentlyViewedIds = <String>[];
+    await _storage.setStringList(
+      AppConstants.keyRecentlyViewedServices,
+      const <String>[],
+    );
     notifyListeners();
   }
 
@@ -126,7 +169,8 @@ class ServicesProvider extends ChangeNotifier {
     } else {
       docs.add(documentId);
     }
-    _records[index] = _recalculateRecord(record.copyWith(checkedDocumentIds: docs));
+    _records[index] =
+        _recalculateRecord(record.copyWith(checkedDocumentIds: docs));
     await _persistRecords();
     notifyListeners();
   }
@@ -191,6 +235,8 @@ class ServicesProvider extends ChangeNotifier {
   void _loadPersistedState() {
     _bookmarkedIds =
         _storage.getStringList(AppConstants.keyBookmarkedServices).toSet();
+    _recentlyViewedIds =
+        _storage.getStringList(AppConstants.keyRecentlyViewedServices);
     final rawRecords = _storage.getString(AppConstants.keyApplicationRecords);
     if (rawRecords == null || rawRecords.isEmpty) return;
 
