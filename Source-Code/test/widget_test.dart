@@ -85,8 +85,37 @@ void main() {
       await tester.pump(const Duration(milliseconds: 1500));
       await tester.pumpAndSettle();
 
-      expect(find.text('Simple guides for everyone'), findsOneWidget);
-      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Welcome to BENIVO'), findsOneWidget);
+      expect(find.text('Get Started'), findsOneWidget);
+      expect(find.text('Explore as Guest'), findsOneWidget);
+    });
+
+    testWidgets(
+        'welcome screen explains BENIVO in simple language and opens home as guest',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = await LocalStorageService.init();
+
+      await tester.pumpWidget(
+        BenivoApp(
+          storage: storage,
+          initialRoute: AppRoutes.onboarding,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome to BENIVO'), findsOneWidget);
+      expect(find.text('Government Schemes'), findsOneWidget);
+      expect(find.text('Step-by-Step Procedures'), findsOneWidget);
+      expect(find.text('Public Services'), findsOneWidget);
+      expect(find.text('Get Started'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Explore as Guest'));
+      await tester.tap(find.text('Explore as Guest'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Browse by Topic'), findsOneWidget);
+      expect(storage.getBool('benivo_guest_mode'), isTrue);
     });
 
     testWidgets('renders home shell and switches bottom navigation tabs',

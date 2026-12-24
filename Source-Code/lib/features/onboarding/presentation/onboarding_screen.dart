@@ -8,206 +8,213 @@ import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/benivo_logo.dart';
 import '../../../state/app_state_provider.dart';
 
-class OnboardingScreen extends StatefulWidget {
+/// Welcoming Blue & White screen clearly explaining how BENIVO simplifies
+/// government schemes, procedures, and services in plain language.
+class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
 
-  @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
-}
-
-class _OnboardingScreenState extends State<OnboardingScreen> {
-  final PageController _pageController = PageController();
-  int _currentPage = 0;
-
-  static const _pages = [
-    _OnboardingSlideData(
-      icon: Icons.menu_book_rounded,
-      accent: AppColors.primary,
-      title: 'Simple guides for everyone',
-      description:
-          'Understand passports, driving licenses, certificates, and benefits in plain, everyday language.',
-    ),
-    _OnboardingSlideData(
-      icon: Icons.checklist_rounded,
-      accent: AppColors.secondary,
-      title: 'Never miss a document',
-      description:
-          'Tick off each required ID, form, and photo before you go to the office or apply online.',
-    ),
-    _OnboardingSlideData(
-      icon: Icons.verified_rounded,
-      accent: AppColors.accentIndigo,
-      title: 'Track every step calmly',
-      description:
-          'Save your progress on your phone, keep helpful notes, and open official government websites safely.',
-    ),
-  ];
-
-  Future<void> _finishOnboarding() async {
-    await context.read<AppStateProvider>().completeOnboarding();
-    if (!mounted) return;
+  Future<void> _onGetStarted(BuildContext context) async {
+    await context.read<AppStateProvider>().completeOnboarding(asGuest: false);
+    if (!context.mounted) return;
     context.go(AppRoutes.home);
   }
 
-  void _nextPage() {
-    if (_currentPage < _pages.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOutCubic,
-      );
-    } else {
-      _finishOnboarding();
-    }
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  Future<void> _onExploreAsGuest(BuildContext context) async {
+    await context.read<AppStateProvider>().enterAsGuest();
+    if (!context.mounted) return;
+    context.go(AppRoutes.home);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isLast = _currentPage == _pages.length - 1;
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const BrandedWordmark(),
-                  TextButton(
-                    onPressed: _finishOnboarding,
-                    child: const Text('Skip'),
-                  ),
-                ],
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
-                  onPageChanged: (index) {
-                    setState(() => _currentPage = index);
-                  },
-                  itemBuilder: (context, index) {
-                    final slide = _pages[index];
-                    return Center(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: theme.cardTheme.color,
-                          borderRadius:
-                              BorderRadius.circular(AppSpacing.radiusXl),
-                          border: Border.all(
-                            color: isDark
-                                ? AppColors.borderDark
-                                : AppColors.borderLight,
-                          ),
-                          boxShadow: isDark
-                              ? null
-                              : [
-                                  BoxShadow(
-                                    color: AppColors.primaryDark
-                                        .withValues(alpha: 0.06),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 10),
-                                  ),
-                                ],
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                            vertical: AppSpacing.xl + 8,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 112,
-                                height: 112,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.primaryContainerDark
-                                      : slide.accent.withValues(alpha: 0.11),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  slide.icon,
-                                  size: 54,
-                                  color: isDark
-                                      ? AppColors.primaryOnDark
-                                      : slide.accent,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.lg + 4),
-                              Text(
-                                'Step ${index + 1} of ${_pages.length}',
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                slide.title,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineMedium,
-                              ),
-                              const SizedBox(height: AppSpacing.md),
-                              Text(
-                                slide.description,
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  color: theme.textTheme.bodyMedium?.color,
-                                ),
-                              ),
-                            ],
-                          ),
+      body: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: isDark
+              ? const LinearGradient(
+                  colors: [AppColors.backgroundDark, Color(0xFF0E1D34)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                )
+              : const LinearGradient(
+                  colors: [Colors.white, AppColors.backgroundLight],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Brand header
+                Row(
+                  children: [
+                    const BrandedWordmark(),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.primaryContainerDark
+                            : AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Welcome',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: isDark
+                              ? AppColors.primaryOnDark
+                              : AppColors.primaryDark,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(_pages.length, (index) {
-                  final active = index == _currentPage;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 240),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: active ? 28 : 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: active
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.primary.withValues(alpha: 0.22),
-                      borderRadius: BorderRadius.circular(5),
                     ),
-                  );
-                }),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _nextPage,
-                  iconAlignment: IconAlignment.end,
-                  icon: Icon(
-                    isLast
-                        ? Icons.check_circle_outline_rounded
-                        : Icons.arrow_forward_rounded,
-                  ),
-                  label: Text(isLast ? 'Get Started' : 'Continue'),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: AppSpacing.lg),
+
+                // Friendly royal-blue welcome card
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: AppColors.heroGradient,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+                    boxShadow: isDark
+                        ? null
+                        : [
+                            BoxShadow(
+                              color:
+                                  AppColors.primaryDark.withValues(alpha: 0.2),
+                              blurRadius: 22,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 64,
+                          height: 64,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: const Center(
+                            child: BenivoLogo(size: 54, showBackground: false),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.md + 2),
+                        Text(
+                          'Welcome to BENIVO',
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        Text(
+                          'BENIVO helps you understand government schemes, '
+                          'procedures, and services in simple language — so '
+                          'every citizen can apply with confidence.',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.94),
+                            height: 1.48,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+
+                Text(
+                  'What you can do here',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm + 4),
+
+                // 3 clear highlight cards for Schemes, Procedures, and Services
+                const _FeatureTile(
+                  icon: Icons.volunteer_activism_rounded,
+                  title: 'Government Schemes',
+                  description:
+                      'Discover welfare benefits and who can apply, explained clearly without confusing terms.',
+                ),
+                const SizedBox(height: AppSpacing.sm + 2),
+                const _FeatureTile(
+                  icon: Icons.checklist_rounded,
+                  title: 'Step-by-Step Procedures',
+                  description:
+                      'Follow easy numbered instructions and tick off required documents before visiting any office.',
+                ),
+                const SizedBox(height: AppSpacing.sm + 2),
+                const _FeatureTile(
+                  icon: Icons.account_balance_rounded,
+                  title: 'Public Services',
+                  description:
+                      'Access passports, licenses, certificates, and official portals in one simple place.',
+                ),
+
+                const SizedBox(height: AppSpacing.xl),
+
+                // Primary action: Get Started
+                FilledButton.icon(
+                  onPressed: () => _onGetStarted(context),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  label: const Text('Get Started'),
+                ),
+                const SizedBox(height: AppSpacing.sm + 4),
+
+                // Secondary action: Explore as Guest
+                OutlinedButton.icon(
+                  onPressed: () => _onExploreAsGuest(context),
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('Explore as Guest'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+
+                // Calm reassurance note
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.offline_pin_rounded,
+                      size: 16,
+                      color: theme.textTheme.bodySmall?.color,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'No account required • Works offline on your phone',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -215,16 +222,66 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-class _OnboardingSlideData {
-  const _OnboardingSlideData({
+class _FeatureTile extends StatelessWidget {
+  const _FeatureTile({
     required this.icon,
-    required this.accent,
     required this.title,
     required this.description,
   });
 
   final IconData icon;
-  final Color accent;
   final String title;
   final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: isDark
+                    ? AppColors.primaryContainerDark
+                    : AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Icon(
+                icon,
+                color: theme.colorScheme.primary,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm + 4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15.5,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    description,
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

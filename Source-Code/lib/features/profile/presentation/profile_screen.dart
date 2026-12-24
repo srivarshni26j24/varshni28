@@ -82,7 +82,9 @@ class ProfileScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Version ${AppConstants.appVersion} • Ready offline',
+                          appState.isGuest
+                              ? 'Guest Mode • Version ${AppConstants.appVersion}'
+                              : 'Version ${AppConstants.appVersion} • Ready offline',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: Colors.white.withValues(alpha: 0.8),
                           ),

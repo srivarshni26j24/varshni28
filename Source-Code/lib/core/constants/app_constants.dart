@@ -8,6 +8,7 @@ class AppConstants {
 
   // Local storage keys
   static const String keyOnboardingComplete = 'benivo_onboarding_complete';
+  static const String keyGuestMode = 'benivo_guest_mode';
   static const String keyThemeMode = 'benivo_theme_mode';
   static const String keyLargeText = 'benivo_large_text';
   static const String keyBookmarkedServices = 'benivo_bookmarked_services';
