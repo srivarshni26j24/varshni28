@@ -6,6 +6,7 @@ import '../../features/applications/presentation/applications_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/onboarding/presentation/splash_screen.dart';
+import '../../features/onboarding/presentation/welcome_screen.dart';
 import '../../features/profile/presentation/help_support_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/services/presentation/document_checklist_screen.dart';
@@ -84,9 +85,17 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
         ),
       ),
       GoRoute(
+        path: AppRoutes.welcome,
+        name: 'welcome',
+        pageBuilder: (context, state) => _smoothFadePage(
+          state: state,
+          child: const WelcomeScreen(),
+        ),
+      ),
+      GoRoute(
         path: AppRoutes.onboarding,
         name: 'onboarding',
-        pageBuilder: (context, state) => _smoothFadePage(
+        pageBuilder: (context, state) => _smoothSlidePage(
           state: state,
           child: const OnboardingScreen(),
         ),

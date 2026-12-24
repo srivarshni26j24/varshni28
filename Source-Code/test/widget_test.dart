@@ -99,7 +99,7 @@ void main() {
       await tester.pumpWidget(
         BenivoApp(
           storage: storage,
-          initialRoute: AppRoutes.onboarding,
+          initialRoute: AppRoutes.welcome,
         ),
       );
       await tester.pumpAndSettle();
@@ -116,6 +116,48 @@ void main() {
 
       expect(find.text('Browse by Topic'), findsOneWidget);
       expect(storage.getBool('benivo_guest_mode'), isTrue);
+    });
+
+    testWidgets(
+        'onboarding walks through 3 screens with Skip, Next, and Continue',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = await LocalStorageService.init();
+
+      await tester.pumpWidget(
+        BenivoApp(
+          storage: storage,
+          initialRoute: AppRoutes.onboarding,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Screen 1: Scheme Information
+      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.textContaining('Understand Schemes'), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+
+      // Screen 2: Step-by-Step Procedures
+      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Next'), findsOneWidget);
+      expect(find.textContaining('Follow Simple'), findsOneWidget);
+
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+
+      // Screen 3: Learning through examples & quizzes
+      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.textContaining('Learn with Examples'), findsOneWidget);
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Browse by Topic'), findsOneWidget);
+      expect(storage.getBool('benivo_onboarding_complete'), isTrue);
     });
 
     testWidgets('renders home shell and switches bottom navigation tabs',

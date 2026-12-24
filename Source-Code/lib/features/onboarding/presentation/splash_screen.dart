@@ -125,7 +125,7 @@ class _SplashScreenState extends State<SplashScreen>
   void _navigateToWelcome() {
     if (_navigated || !mounted) return;
     _navigated = true;
-    context.go(AppRoutes.onboarding);
+    context.go(AppRoutes.welcome);
   }
 
   @override

@@ -256,7 +256,7 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () async {
                     await appState.resetOnboarding();
                     if (!context.mounted) return;
-                    context.go(AppRoutes.onboarding);
+                    context.go(AppRoutes.welcome);
                   },
                 ),
               ],
