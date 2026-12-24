@@ -3,6 +3,7 @@ import 'package:benivo/core/routes/app_routes.dart';
 import 'package:benivo/core/services/local_storage_service.dart';
 import 'package:benivo/data/models/application_record.dart';
 import 'package:benivo/data/repositories/service_repository.dart';
+import 'package:benivo/shared/widgets/benivo_logo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -61,6 +62,33 @@ void main() {
   });
 
   group('BenivoApp navigation', () {
+    testWidgets(
+        'splash screen shows logo, name, tagline and navigates to welcome screen',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final storage = await LocalStorageService.init();
+
+      await tester.pumpWidget(
+        BenivoApp(
+          storage: storage,
+          initialRoute: AppRoutes.splash,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 1200));
+
+      expect(find.byType(BenivoLogo), findsOneWidget);
+      expect(find.text('BENIVO'), findsOneWidget);
+      expect(find.text('Government services Made Simple'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+      // Advance past the 2.4s loading animation + 300ms fade transition
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Simple guides for everyone'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+    });
+
     testWidgets('renders home shell and switches bottom navigation tabs',
         (tester) async {
       SharedPreferences.setMockInitialValues({

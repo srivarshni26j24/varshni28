@@ -2,7 +2,7 @@ class AppConstants {
   AppConstants._();
 
   static const String appName = 'BENIVO';
-  static const String appTagline = 'Government services, made simple.';
+  static const String appTagline = 'Government services Made Simple';
   static const String appVersion = '1.0.0';
   static const String appPackageId = 'com.benivo.benivo';
 
