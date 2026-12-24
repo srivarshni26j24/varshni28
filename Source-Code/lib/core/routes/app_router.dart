@@ -10,6 +10,7 @@ import '../../features/onboarding/presentation/welcome_screen.dart';
 import '../../features/profile/presentation/help_support_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/quiz/presentation/quiz_screen.dart';
+import '../../features/services/presentation/categories_screen.dart';
 import '../../features/services/presentation/document_checklist_screen.dart';
 import '../../features/services/presentation/service_detail_screen.dart';
 import '../../features/services/presentation/services_screen.dart';
@@ -98,6 +99,15 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
         pageBuilder: (context, state) => _smoothSlidePage(
           state: state,
           child: const OnboardingScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.categories,
+        name: 'categories',
+        parentNavigatorKey: _rootNavigatorKey,
+        pageBuilder: (context, state) => _smoothSlidePage(
+          state: state,
+          child: const CategoriesScreen(),
         ),
       ),
       GoRoute(

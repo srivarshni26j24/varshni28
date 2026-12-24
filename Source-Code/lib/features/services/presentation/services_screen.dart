@@ -51,6 +51,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Explore Schemes & Services'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            child: IconButton(
+              tooltip: 'View all categories',
+              onPressed: () => context.push(AppRoutes.categories),
+              icon: const Icon(Icons.category_outlined),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [

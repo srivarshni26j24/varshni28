@@ -14,10 +14,28 @@ void main() {
   group('ServiceRepository', () {
     final repo = ServiceRepository();
 
-    test('loads seeded categories and services', () {
-      expect(repo.getCategories(), isNotEmpty);
+    test('loads all 7 core scheme categories with services', () {
+      final categories = repo.getCategories();
+      final ids = categories.map((c) => c.id).toSet();
+      expect(
+        ids,
+        containsAll([
+          'education',
+          'agriculture',
+          'healthcare',
+          'employment',
+          'women-empowerment',
+          'housing',
+          'financial-assistance',
+        ]),
+      );
       expect(repo.getAllServices(), isNotEmpty);
       expect(repo.getPopularServices(), isNotEmpty);
+
+      for (final category in categories) {
+        expect(category.description, isNotEmpty);
+        expect(repo.searchServices(categoryId: category.id), isNotEmpty);
+      }
     });
 
     test('filters services by query and category', () {
@@ -25,10 +43,10 @@ void main() {
       expect(passport, isNotEmpty);
       expect(passport.first.id, 'passport-renewal');
 
-      final transport = repo.searchServices(categoryId: 'transport');
-      expect(transport, isNotEmpty);
+      final education = repo.searchServices(categoryId: 'education');
+      expect(education, isNotEmpty);
       expect(
-        transport.every((service) => service.categoryId == 'transport'),
+        education.every((service) => service.categoryId == 'education'),
         isTrue,
       );
     });
@@ -233,6 +251,44 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Profile & Settings'), findsOneWidget);
       expect(find.text('Larger Reading Text'), findsOneWidget);
+    });
+
+    testWidgets(
+        'scheme categories screen displays organized categories and navigates to filtered Explore',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'benivo_onboarding_complete': true,
+      });
+      final storage = await LocalStorageService.init();
+
+      await tester.pumpWidget(
+        BenivoApp(
+          storage: storage,
+          initialRoute: AppRoutes.categories,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Scheme Categories'), findsOneWidget);
+      expect(find.text('Education'), findsOneWidget);
+      expect(find.text('Agriculture'), findsOneWidget);
+      expect(find.text('Healthcare'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Financial Assistance'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.text('Employment'), findsOneWidget);
+      expect(find.text('Women Empowerment'), findsOneWidget);
+      expect(find.text('Housing'), findsOneWidget);
+      expect(find.text('Financial Assistance'), findsOneWidget);
+
+      // Tap Housing category and verify navigation to filtered Explore results
+      await tester.tap(find.text('Housing'));
+      await tester.pumpAndSettle();
+      expect(find.text('Explore Schemes & Services'), findsOneWidget);
+      expect(find.text('Affordable Housing Subsidy Scheme'), findsOneWidget);
     });
   });
 }

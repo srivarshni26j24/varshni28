@@ -7,6 +7,7 @@ import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/benivo_logo.dart';
+import '../../../shared/widgets/category_card.dart';
 import '../../../shared/widgets/info_badge.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../../shared/widgets/service_card.dart';
@@ -277,109 +278,27 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: AppSpacing.lg),
           ],
 
-          // 2. Government Scheme Categories
+          // 2. Government Scheme Categories (icon, description, clickable navigation)
           SectionHeader(
             title: 'Government Scheme Categories',
-            subtitle: 'Tap any category to explore guides in simple words',
-            actionLabel: 'Explore',
-            onAction: () {
-              provider.clearFilters();
-              context.go(AppRoutes.services);
-            },
+            subtitle: 'Tap any category to explore schemes in simple words',
+            actionLabel: 'See all',
+            onAction: () => context.push(AppRoutes.categories),
           ),
           const SizedBox(height: AppSpacing.sm + 4),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: AppSpacing.sm + 4,
-              mainAxisSpacing: AppSpacing.sm + 4,
-              childAspectRatio: 1.42,
+          ...categories.map(
+            (category) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+              child: CategoryCard(
+                category: category,
+                guideCount: provider.getServiceCountForCategory(category.id),
+                onTap: () {
+                  provider.setSearchQuery('');
+                  provider.selectCategory(category.id);
+                  context.go(AppRoutes.services);
+                },
+              ),
             ),
-            itemCount: categories.length,
-            itemBuilder: (context, index) {
-              final category = categories[index];
-              final count = provider.getServiceCountForCategory(category.id);
-              final accent =
-                  isDark ? AppColors.primaryOnDark : category.accentColor;
-
-              return DecoratedBox(
-                decoration: BoxDecoration(
-                  color: theme.cardTheme.color,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                  border: Border.all(
-                    color:
-                        isDark ? AppColors.borderDark : AppColors.borderLight,
-                  ),
-                  boxShadow: isDark
-                      ? null
-                      : [
-                          BoxShadow(
-                            color:
-                                AppColors.primaryDark.withValues(alpha: 0.045),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () {
-                      provider.setSearchQuery('');
-                      provider.selectCategory(category.id);
-                      context.go(AppRoutes.services);
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.md - 2),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: isDark
-                                      ? AppColors.primaryContainerDark
-                                      : accent.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(
-                                    AppSpacing.radiusMd,
-                                  ),
-                                ),
-                                child: Icon(
-                                  category.icon,
-                                  size: 24,
-                                  color: accent,
-                                ),
-                              ),
-                              InfoBadge(
-                                label: count == 1 ? '1 guide' : '$count guides',
-                              ),
-                            ],
-                          ),
-                          Text(
-                            category.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              height: 1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
           ),
           const SizedBox(height: AppSpacing.lg),
 

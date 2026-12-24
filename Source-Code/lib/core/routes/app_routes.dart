@@ -5,6 +5,7 @@ class AppRoutes {
   static const String welcome = '/welcome';
   static const String onboarding = '/onboarding';
   static const String home = '/home';
+  static const String categories = '/categories';
   static const String services = '/services';
   static const String serviceDetail = 'detail'; // /services/:serviceId
   static const String serviceChecklist = 'checklist'; // /services/:serviceId/checklist
