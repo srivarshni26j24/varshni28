@@ -1,12 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../data/models/application_record.dart';
 import '../../../shared/widgets/empty_state_view.dart';
+import '../../../shared/widgets/section_header.dart';
 import '../../../state/services_provider.dart';
 
 class ApplicationDetailScreen extends StatefulWidget {
@@ -35,12 +37,13 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final provider = context.watch<ServicesProvider>();
     final record = provider.getRecordById(widget.recordId);
 
     if (record == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Application Tracker')),
+        appBar: AppBar(title: const Text('Track Progress')),
         body: EmptyStateView(
           icon: Icons.assignment_late_outlined,
           title: 'Record not found',
@@ -54,7 +57,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
     final service = provider.getServiceById(record.serviceId);
     if (service == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Application Tracker')),
+        appBar: AppBar(title: const Text('Track Progress')),
         body: const EmptyStateView(
           icon: Icons.error_outline_rounded,
           title: 'Service unavailable',
@@ -72,6 +75,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
       totalDocuments: service.requiredDocuments.length,
       totalSteps: service.steps.length,
     );
+    final isDone = record.status == ApplicationStatus.completed;
 
     return Scaffold(
       appBar: AppBar(
@@ -111,14 +115,14 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
-          AppSpacing.sm,
+          AppSpacing.md,
           AppSpacing.md,
           AppSpacing.xl,
         ),
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md + 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -129,27 +133,39 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Overall progress', style: theme.textTheme.titleSmall),
+                      Text(
+                        'Overall progress',
+                        style: theme.textTheme.titleSmall,
+                      ),
                       Text(
                         Formatters.formatProgressPercent(progress),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: theme.colorScheme.secondary,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: isDone
+                              ? AppColors.success
+                              : theme.colorScheme.primary,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(8),
                     child: LinearProgressIndicator(
                       value: progress,
-                      minHeight: 8,
-                      color: theme.colorScheme.secondary,
+                      minHeight: 11,
+                      color: isDone ? AppColors.success : null,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Current status',
+                    style: theme.textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
                     children: ApplicationStatus.values.map((status) {
                       return ChoiceChip(
                         label: Text(status.label),
@@ -167,20 +183,44 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          Text('Documents Checklist', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SectionHeader(
+            title: '1. Documents Checklist',
+            subtitle: 'Check each item once you have it ready',
+          ),
+          const SizedBox(height: AppSpacing.sm + 2),
           ...service.requiredDocuments.map((doc) {
             final checked = record.checkedDocumentIds.contains(doc.id);
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Card(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                decoration: BoxDecoration(
+                  color: checked
+                      ? (isDark
+                          ? AppColors.primaryContainerDark
+                          : AppColors.primaryUltraSoft)
+                      : theme.cardTheme.color,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                  border: Border.all(
+                    color: checked
+                        ? theme.colorScheme.primary
+                        : (isDark
+                            ? AppColors.borderDark
+                            : AppColors.borderLight),
+                  ),
+                ),
                 child: CheckboxListTile(
                   value: checked,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs + 2,
+                  ),
                   onChanged: (_) =>
                       provider.toggleDocumentChecked(record.id, doc.id),
                   title: Text(
                     doc.name,
                     style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
                       decoration: checked ? TextDecoration.lineThrough : null,
                     ),
                   ),
@@ -192,20 +232,44 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           }),
           const SizedBox(height: AppSpacing.lg),
 
-          Text('Procedure Steps', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SectionHeader(
+            title: '2. Procedure Steps',
+            subtitle: 'Mark each step as you finish it',
+          ),
+          const SizedBox(height: AppSpacing.sm + 2),
           ...service.steps.map((step) {
             final completed = record.completedStepOrders.contains(step.order);
             return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Card(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                decoration: BoxDecoration(
+                  color: completed
+                      ? (isDark
+                          ? AppColors.primaryContainerDark
+                          : AppColors.primaryUltraSoft)
+                      : theme.cardTheme.color,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                  border: Border.all(
+                    color: completed
+                        ? theme.colorScheme.primary
+                        : (isDark
+                            ? AppColors.borderDark
+                            : AppColors.borderLight),
+                  ),
+                ),
                 child: CheckboxListTile(
                   value: completed,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs + 2,
+                  ),
                   onChanged: (_) =>
                       provider.toggleStepCompleted(record.id, step.order),
                   title: Text(
                     'Step ${step.order}: ${step.title}',
                     style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
                       decoration:
                           completed ? TextDecoration.lineThrough : null,
                     ),
@@ -221,15 +285,18 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           }),
           const SizedBox(height: AppSpacing.lg),
 
-          Text('Personal Notes', style: theme.textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
+          const SectionHeader(
+            title: '3. Personal Notes',
+            subtitle: 'Write down dates, counter numbers, or reminders',
+          ),
+          const SizedBox(height: AppSpacing.sm + 2),
           TextField(
             controller: _notesController,
             minLines: 3,
             maxLines: 5,
             decoration: const InputDecoration(
               hintText:
-                  'Appointment date, reference number, office counter notes...',
+                  'Example: Appointment on Monday at 10:30 AM, Window 4...',
             ),
             onChanged: (value) =>
                 provider.updateApplicationNotes(record.id, value),

@@ -1,11 +1,14 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/routes/app_routes.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/empty_state_view.dart';
+import '../../../shared/widgets/info_badge.dart';
+import '../../../shared/widgets/section_header.dart';
 import '../../../state/services_provider.dart';
 
 class ServiceDetailScreen extends StatelessWidget {
@@ -23,7 +26,7 @@ class ServiceDetailScreen extends StatelessWidget {
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Could not open the official portal on this device.'),
+          content: Text('Could not open the official website on this device.'),
         ),
       );
     }
@@ -32,6 +35,7 @@ class ServiceDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final provider = context.watch<ServicesProvider>();
     final service = provider.getServiceById(serviceId);
 
@@ -41,27 +45,32 @@ class ServiceDetailScreen extends StatelessWidget {
         body: EmptyStateView(
           icon: Icons.help_outline_rounded,
           title: 'Service not found',
-          message: 'This procedure guide is no longer available.',
-          actionLabel: 'Browse services',
+          message: 'This guide is currently unavailable.',
+          actionLabel: 'Browse Services',
           onAction: () => context.go(AppRoutes.services),
         ),
       );
     }
 
+    final category = provider.getCategoryById(service.categoryId);
     final isBookmarked = provider.isBookmarked(service.id);
     final existingRecord = provider.getRecordForService(service.id);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Procedure Guide'),
+        title: const Text('Service Guide'),
         actions: [
-          IconButton(
-            tooltip: isBookmarked ? 'Remove bookmark' : 'Save service',
-            onPressed: () => provider.toggleBookmark(service.id),
-            icon: Icon(
-              isBookmarked
-                  ? Icons.bookmark_rounded
-                  : Icons.bookmark_border_rounded,
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.sm),
+            child: IconButton(
+              tooltip: isBookmarked ? 'Remove saved guide' : 'Save guide',
+              onPressed: () => provider.toggleBookmark(service.id),
+              icon: Icon(
+                isBookmarked
+                    ? Icons.bookmark_rounded
+                    : Icons.bookmark_border_rounded,
+                color: theme.colorScheme.primary,
+              ),
             ),
           ),
         ],
@@ -69,24 +78,79 @@ class ServiceDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.md,
-          AppSpacing.sm,
+          AppSpacing.md,
           AppSpacing.md,
           AppSpacing.xl,
         ),
         children: [
-          Text(service.title, style: theme.textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            service.department,
-            style: theme.textTheme.titleSmall?.copyWith(
-              color: theme.colorScheme.primary,
+          // Clean royal-blue header summary card
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: AppColors.heroGradient,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+              boxShadow: isDark
+                  ? null
+                  : [
+                      BoxShadow(
+                        color: AppColors.primaryDark.withValues(alpha: 0.2),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                        ),
+                        child: Icon(
+                          category?.icon ?? Icons.description_rounded,
+                          color: Colors.white,
+                          size: 26,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm + 4),
+                      Expanded(
+                        child: Text(
+                          service.department,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    service.title,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    service.shortSummary,
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.92),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(service.shortSummary, style: theme.textTheme.bodyLarge),
           const SizedBox(height: AppSpacing.md),
 
-          // Key facts card
+          // Easy-to-read key facts card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.md),
@@ -94,19 +158,19 @@ class ServiceDetailScreen extends StatelessWidget {
                 children: [
                   _FactRow(
                     icon: Icons.schedule_rounded,
-                    label: 'Estimated timeline',
+                    label: 'Expected time',
                     value: service.estimatedTimeline,
                   ),
                   const Divider(height: AppSpacing.lg),
                   _FactRow(
                     icon: Icons.payments_outlined,
-                    label: 'Estimated fee',
+                    label: 'Typical fee',
                     value: service.estimatedFee,
                   ),
                   const Divider(height: AppSpacing.lg),
                   _FactRow(
                     icon: Icons.public_rounded,
-                    label: 'Application mode',
+                    label: 'How to apply',
                     value: service.mode,
                   ),
                 ],
@@ -115,44 +179,75 @@ class ServiceDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          // Required documents preview
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Required Documents (${service.requiredDocuments.length})',
-                style: theme.textTheme.titleMedium,
-              ),
-              TextButton(
-                onPressed: () =>
-                    context.push(AppRoutes.serviceChecklistPath(service.id)),
-                child: const Text('Open checklist'),
-              ),
-            ],
+          // Required documents section
+          SectionHeader(
+            title: 'Documents Needed (${service.requiredDocuments.length})',
+            subtitle: 'Keep these ready before starting',
+            actionLabel: 'Checklist',
+            onAction: () =>
+                context.push(AppRoutes.serviceChecklistPath(service.id)),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm + 2),
           ...service.requiredDocuments.map(
             (doc) => Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm + 2),
               child: Card(
-                child: ListTile(
-                  leading: Icon(
-                    doc.isMandatory
-                        ? Icons.fact_check_outlined
-                        : Icons.note_add_outlined,
-                    color: theme.colorScheme.primary,
-                  ),
-                  title: Text(doc.name, style: theme.textTheme.titleSmall),
-                  subtitle: Text(doc.details, style: theme.textTheme.bodySmall),
-                  trailing: doc.isMandatory
-                      ? const Chip(
-                          label: Text('Required'),
-                          visualDensity: VisualDensity.compact,
-                        )
-                      : const Chip(
-                          label: Text('Optional'),
-                          visualDensity: VisualDensity.compact,
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? AppColors.primaryContainerDark
+                              : AppColors.primarySoft,
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
                         ),
+                        child: Icon(
+                          doc.isMandatory
+                              ? Icons.fact_check_rounded
+                              : Icons.note_add_outlined,
+                          size: 22,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm + 4),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              doc.name,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(doc.details, style: theme.textTheme.bodySmall),
+                            const SizedBox(height: 6),
+                            InfoBadge(
+                              label: doc.isMandatory ? 'Required' : 'Optional',
+                              backgroundColor: doc.isMandatory
+                                  ? (isDark
+                                      ? AppColors.primaryContainerDark
+                                      : AppColors.primarySoft)
+                                  : (isDark
+                                      ? AppColors.surfaceElevatedDark
+                                      : AppColors.backgroundLight),
+                              foregroundColor: doc.isMandatory
+                                  ? (isDark
+                                      ? AppColors.primaryOnDark
+                                      : AppColors.primaryDark)
+                                  : theme.textTheme.bodySmall?.color,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -160,11 +255,11 @@ class ServiceDetailScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.lg),
 
           // Step-by-step instructions
-          Text(
-            'Step-by-Step Procedure',
-            style: theme.textTheme.titleMedium,
+          const SectionHeader(
+            title: 'Easy Step-by-Step Guide',
+            subtitle: 'Follow each step in order',
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm + 2),
           ...service.steps.map(
             (step) => Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.sm + 4),
@@ -174,15 +269,20 @@ class ServiceDetailScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CircleAvatar(
-                        radius: 16,
-                        backgroundColor: theme.colorScheme.primary,
-                        foregroundColor: theme.colorScheme.onPrimary,
+                      Container(
+                        width: 34,
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          shape: BoxShape.circle,
+                        ),
                         child: Text(
                           '${step.order}',
-                          style: const TextStyle(
-                            fontSize: 13,
+                          style: TextStyle(
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
+                            color: theme.colorScheme.onPrimary,
                           ),
                         ),
                       ),
@@ -191,43 +291,54 @@ class ServiceDetailScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(step.title, style: theme.textTheme.titleSmall),
-                            const SizedBox(height: 4),
+                            Text(
+                              step.title,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
                             Text(
                               step.description,
                               style: theme.textTheme.bodyMedium,
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Estimated time: ${step.estimatedTime}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
+                            const SizedBox(height: 8),
+                            InfoBadge(
+                              icon: Icons.timer_outlined,
+                              label: 'About ${step.estimatedTime}',
                             ),
                             if (step.tip != null) ...[
-                              const SizedBox(height: AppSpacing.sm),
+                              const SizedBox(height: AppSpacing.sm + 2),
                               Container(
-                                padding: const EdgeInsets.all(AppSpacing.sm),
+                                padding: const EdgeInsets.all(AppSpacing.sm + 4),
                                 decoration: BoxDecoration(
-                                  color: theme.colorScheme.tertiary
-                                      .withValues(alpha: 0.12),
+                                  color: isDark
+                                      ? AppColors.primaryContainerDark
+                                      : AppColors.secondarySoft,
                                   borderRadius: BorderRadius.circular(
-                                    AppSpacing.radiusSm,
+                                    AppSpacing.radiusMd,
                                   ),
                                 ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Icon(
-                                      Icons.lightbulb_outline_rounded,
-                                      size: 16,
-                                      color: theme.colorScheme.tertiary,
+                                      Icons.lightbulb_rounded,
+                                      size: 18,
+                                      color: isDark
+                                          ? AppColors.primaryOnDark
+                                          : AppColors.primaryDark,
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
-                                        step.tip!,
-                                        style: theme.textTheme.bodySmall,
+                                        'Helpful tip: ${step.tip!}',
+                                        style: theme.textTheme.bodySmall?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color: isDark
+                                              ? AppColors.textPrimaryDark
+                                              : AppColors.primaryDark,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -245,7 +356,7 @@ class ServiceDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
 
-          // Actions
+          // Clear large action buttons
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -257,23 +368,23 @@ class ServiceDetailScreen extends StatelessWidget {
               },
               icon: Icon(
                 existingRecord != null
-                    ? Icons.assignment_turned_in_outlined
+                    ? Icons.fact_check_rounded
                     : Icons.play_arrow_rounded,
               ),
               label: Text(
                 existingRecord != null
-                    ? 'Open Progress Tracker'
-                    : 'Start Tracking Procedure',
+                    ? 'Open My Progress Tracker'
+                    : 'Start Tracking This Guide',
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm + 2),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
               onPressed: () => _openPortal(context, service.officialPortalUrl),
               icon: const Icon(Icons.open_in_new_rounded),
-              label: const Text('Visit Official Portal'),
+              label: const Text('Open Official Website'),
             ),
           ),
         ],
@@ -296,16 +407,28 @@ class _FactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     return Row(
       children: [
-        Icon(icon, size: 20, color: theme.colorScheme.primary),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: isDark
+                ? AppColors.primaryContainerDark
+                : AppColors.primarySoft,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+          ),
+          child: Icon(icon, size: 20, color: theme.colorScheme.primary),
+        ),
         const SizedBox(width: AppSpacing.sm + 4),
         Expanded(child: Text(label, style: theme.textTheme.bodyMedium)),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: theme.textTheme.titleSmall,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

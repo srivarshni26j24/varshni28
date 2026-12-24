@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Persistent bottom navigation shell hosting the 4 main BENIVO tabs.
+/// Persistent bottom navigation bar with crisp icons, readable labels,
+/// and a soft blue active indicator pill.
 class AppShellScaffold extends StatelessWidget {
   const AppShellScaffold({
     super.key,
@@ -19,15 +20,28 @@ class AppShellScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dividerColor = Theme.of(context).dividerTheme.color;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
-          border: dividerColor != null
-              ? Border(top: BorderSide(color: dividerColor))
-              : null,
+          color: theme.navigationBarTheme.backgroundColor,
+          border: Border(
+            top: BorderSide(
+              color: theme.dividerTheme.color ?? Colors.transparent,
+            ),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.28)
+                  : const Color(0xFF0D47A1).withValues(alpha: 0.06),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
+          ],
         ),
         child: NavigationBar(
           selectedIndex: navigationShell.currentIndex,
@@ -44,8 +58,8 @@ class AppShellScaffold extends StatelessWidget {
               label: 'Services',
             ),
             NavigationDestination(
-              icon: Icon(Icons.assignment_outlined),
-              selectedIcon: Icon(Icons.assignment_rounded),
+              icon: Icon(Icons.fact_check_outlined),
+              selectedIcon: Icon(Icons.fact_check_rounded),
               label: 'Tracker',
             ),
             NavigationDestination(

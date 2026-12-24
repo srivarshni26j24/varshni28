@@ -11,36 +11,36 @@ class SeedServices {
       id: 'identity',
       title: 'Identity & IDs',
       description: 'Passports, national IDs, and address updates.',
-      icon: Icons.badge_outlined,
-      accentColor: Color(0xFF0B4F6C),
+      icon: Icons.badge_rounded,
+      accentColor: Color(0xFF1565C0), // Civic Royal Blue
     ),
     ServiceCategory(
       id: 'transport',
-      title: 'Transport & Driving',
+      title: 'Driving & Travel',
       description: 'Driver licenses, vehicle registration, and permits.',
-      icon: Icons.directions_car_outlined,
-      accentColor: Color(0xFF1B8A6B),
+      icon: Icons.directions_car_rounded,
+      accentColor: Color(0xFF0277BD), // Ocean Blue
     ),
     ServiceCategory(
       id: 'certificates',
-      title: 'Civil Certificates',
+      title: 'Certificates',
       description: 'Birth, marriage, residence, and income certificates.',
-      icon: Icons.description_outlined,
-      accentColor: Color(0xFF6B4C9A),
+      icon: Icons.description_rounded,
+      accentColor: Color(0xFF3949AB), // Indigo Blue
     ),
     ServiceCategory(
       id: 'welfare',
-      title: 'Welfare & Benefits',
+      title: 'Health & Benefits',
       description: 'Healthcare cards, pensions, and citizen support.',
-      icon: Icons.volunteer_activism_outlined,
-      accentColor: Color(0xFFD97706),
+      icon: Icons.health_and_safety_rounded,
+      accentColor: Color(0xFF00838F), // Calm Teal Blue
     ),
     ServiceCategory(
       id: 'business',
       title: 'Business & Tax',
       description: 'Trade licenses, tax registration, and filings.',
-      icon: Icons.business_center_outlined,
-      accentColor: Color(0xFF2D6A9F),
+      icon: Icons.business_center_rounded,
+      accentColor: Color(0xFF28558A), // Deep Steel Blue
     ),
   ];
 

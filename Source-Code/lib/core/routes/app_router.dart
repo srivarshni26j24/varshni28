@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../features/applications/presentation/application_detail_screen.dart';
 import '../../features/applications/presentation/applications_screen.dart';
@@ -21,6 +21,55 @@ final _applicationsNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'applications');
 final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
 
+/// Smooth fade + gentle upward slide transition for sub-screens.
+CustomTransitionPage<void> _smoothSlidePage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 280),
+    reverseTransitionDuration: const Duration(milliseconds: 220),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.05, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+CustomTransitionPage<void> _smoothFadePage({
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 300),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return FadeTransition(
+        opacity: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOut,
+        ),
+        child: child,
+      );
+    },
+  );
+}
+
 GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -29,12 +78,18 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
       GoRoute(
         path: AppRoutes.splash,
         name: 'splash',
-        builder: (context, state) => const SplashScreen(),
+        pageBuilder: (context, state) => _smoothFadePage(
+          state: state,
+          child: const SplashScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.onboarding,
         name: 'onboarding',
-        builder: (context, state) => const OnboardingScreen(),
+        pageBuilder: (context, state) => _smoothFadePage(
+          state: state,
+          child: const OnboardingScreen(),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -63,19 +118,26 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
                     path: ':serviceId',
                     name: AppRoutes.serviceDetail,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) {
+                    pageBuilder: (context, state) {
                       final serviceId = state.pathParameters['serviceId'] ?? '';
-                      return ServiceDetailScreen(serviceId: serviceId);
+                      return _smoothSlidePage(
+                        state: state,
+                        child: ServiceDetailScreen(serviceId: serviceId),
+                      );
                     },
                     routes: [
                       GoRoute(
                         path: 'checklist',
                         name: AppRoutes.serviceChecklist,
                         parentNavigatorKey: _rootNavigatorKey,
-                        builder: (context, state) {
+                        pageBuilder: (context, state) {
                           final serviceId =
                               state.pathParameters['serviceId'] ?? '';
-                          return DocumentChecklistScreen(serviceId: serviceId);
+                          return _smoothSlidePage(
+                            state: state,
+                            child:
+                                DocumentChecklistScreen(serviceId: serviceId),
+                          );
                         },
                       ),
                     ],
@@ -96,9 +158,12 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
                     path: ':recordId',
                     name: AppRoutes.applicationDetail,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) {
+                    pageBuilder: (context, state) {
                       final recordId = state.pathParameters['recordId'] ?? '';
-                      return ApplicationDetailScreen(recordId: recordId);
+                      return _smoothSlidePage(
+                        state: state,
+                        child: ApplicationDetailScreen(recordId: recordId),
+                      );
                     },
                   ),
                 ],
@@ -117,7 +182,10 @@ GoRouter createAppRouter({String initialLocation = AppRoutes.splash}) {
                     path: 'help',
                     name: AppRoutes.helpSupport,
                     parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const HelpSupportScreen(),
+                    pageBuilder: (context, state) => _smoothSlidePage(
+                      state: state,
+                      child: const HelpSupportScreen(),
+                    ),
                   ),
                 ],
               ),

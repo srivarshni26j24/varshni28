@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'core/constants/app_constants.dart';
@@ -65,6 +65,16 @@ class _BenivoAppState extends State<BenivoApp> {
             darkTheme: AppTheme.darkTheme,
             themeMode: appState.themeMode,
             routerConfig: _router,
+            builder: (context, child) {
+              final mediaQuery = MediaQuery.of(context);
+              final scale = appState.largeText ? 1.15 : 1.0;
+              return MediaQuery(
+                data: mediaQuery.copyWith(
+                  textScaler: TextScaler.linear(scale),
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
           );
         },
       ),

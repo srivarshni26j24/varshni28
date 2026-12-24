@@ -77,7 +77,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('BENIVO'), findsOneWidget);
-      expect(find.text('Service Categories'), findsOneWidget);
+      expect(find.text('Browse by Topic'), findsOneWidget);
 
       await tester.tap(find.text('Services'));
       await tester.pumpAndSettle();
@@ -90,6 +90,7 @@ void main() {
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
       expect(find.text('Profile & Settings'), findsOneWidget);
+      expect(find.text('Larger Reading Text'), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
   });

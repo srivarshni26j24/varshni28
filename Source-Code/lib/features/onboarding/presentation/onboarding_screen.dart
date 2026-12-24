@@ -1,10 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../shared/widgets/benivo_logo.dart';
 import '../../../state/app_state_provider.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -20,25 +21,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   static const _pages = [
     _OnboardingSlideData(
-      icon: Icons.explore_outlined,
+      icon: Icons.menu_book_rounded,
       accent: AppColors.primary,
-      title: 'Clear government guides',
+      title: 'Simple guides for everyone',
       description:
-          'Browse passports, licenses, certificates, and public benefits with plain-language steps instead of confusing jargon.',
+          'Understand passports, driving licenses, certificates, and benefits in plain, everyday language.',
     ),
     _OnboardingSlideData(
-      icon: Icons.checklist_rtl_rounded,
+      icon: Icons.checklist_rounded,
       accent: AppColors.secondary,
-      title: 'Prepare every document',
+      title: 'Never miss a document',
       description:
-          'Use interactive offline checklists to verify IDs, forms, and proofs before visiting an office or submitting online.',
+          'Tick off each required ID, form, and photo before you go to the office or apply online.',
     ),
     _OnboardingSlideData(
-      icon: Icons.track_changes_rounded,
-      accent: AppColors.tertiary,
-      title: 'Track your progress',
+      icon: Icons.verified_rounded,
+      accent: AppColors.accentIndigo,
+      title: 'Track every step calmly',
       description:
-          'Save your ongoing procedures, mark completed steps, keep notes, and open official portals directly from one place.',
+          'Save your progress on your phone, keep helpful notes, and open official government websites safely.',
     ),
   ];
 
@@ -51,7 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _nextPage() {
     if (_currentPage < _pages.length - 1) {
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 280),
+        duration: const Duration(milliseconds: 300),
         curve: Curves.easeOutCubic,
       );
     } else {
@@ -68,6 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final isLast = _currentPage == _pages.length - 1;
 
     return Scaffold(
@@ -76,12 +78,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: _finishOnboarding,
-                  child: const Text('Skip'),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const BrandedWordmark(),
+                  TextButton(
+                    onPressed: _finishOnboarding,
+                    child: const Text('Skip'),
+                  ),
+                ],
               ),
               Expanded(
                 child: PageView.builder(
@@ -92,55 +97,98 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   },
                   itemBuilder: (context, index) {
                     final slide = _pages[index];
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            color: slide.accent.withValues(alpha: 0.12),
-                            shape: BoxShape.circle,
+                    return Center(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.cardTheme.color,
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusXl),
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.borderDark
+                                : AppColors.borderLight,
                           ),
-                          child: Icon(
-                            slide.icon,
-                            size: 56,
-                            color: slide.accent,
+                          boxShadow: isDark
+                              ? null
+                              : [
+                                  BoxShadow(
+                                    color: AppColors.primaryDark
+                                        .withValues(alpha: 0.06),
+                                    blurRadius: 24,
+                                    offset: const Offset(0, 10),
+                                  ),
+                                ],
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                            vertical: AppSpacing.xl + 8,
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 112,
+                                height: 112,
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? AppColors.primaryContainerDark
+                                      : slide.accent.withValues(alpha: 0.11),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  slide.icon,
+                                  size: 54,
+                                  color: isDark
+                                      ? AppColors.primaryOnDark
+                                      : slide.accent,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.lg + 4),
+                              Text(
+                                'Step ${index + 1} of ${_pages.length}',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: theme.colorScheme.primary,
+                                  letterSpacing: 0.4,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                slide.title,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                slide.description,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: theme.textTheme.bodyMedium?.color,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
-                        Text(
-                          slide.title,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineMedium,
-                        ),
-                        const SizedBox(height: AppSpacing.md),
-                        Text(
-                          slide.description,
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.textTheme.bodyMedium?.color,
-                          ),
-                        ),
-                      ],
+                      ),
                     );
                   },
                 ),
               ),
+              const SizedBox(height: AppSpacing.md),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(_pages.length, (index) {
                   final active = index == _currentPage;
                   return AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
+                    duration: const Duration(milliseconds: 240),
                     margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: active ? 24 : 8,
-                    height: 8,
+                    width: active ? 28 : 9,
+                    height: 9,
                     decoration: BoxDecoration(
                       color: active
                           ? theme.colorScheme.primary
-                          : theme.colorScheme.primary.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(4),
+                          : theme.colorScheme.primary.withValues(alpha: 0.22),
+                      borderRadius: BorderRadius.circular(5),
                     ),
                   );
                 }),
@@ -148,9 +196,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
+                child: FilledButton.icon(
                   onPressed: _nextPage,
-                  child: Text(isLast ? 'Get Started' : 'Continue'),
+                  iconAlignment: IconAlignment.end,
+                  icon: Icon(
+                    isLast
+                        ? Icons.check_circle_outline_rounded
+                        : Icons.arrow_forward_rounded,
+                  ),
+                  label: Text(isLast ? 'Get Started' : 'Continue'),
                 ),
               ),
             ],
