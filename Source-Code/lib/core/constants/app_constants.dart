@@ -1,0 +1,21 @@
+class AppConstants {
+  AppConstants._();
+
+  static const String appName = 'BENIVO';
+  static const String appTagline = 'Government services, simplified.';
+  static const String appVersion = '1.0.0';
+  static const String appPackageId = 'com.benivo.benivo';
+
+  // Local storage keys
+  static const String keyOnboardingComplete = 'benivo_onboarding_complete';
+  static const String keyThemeMode = 'benivo_theme_mode';
+  static const String keyBookmarkedServices = 'benivo_bookmarked_services';
+  static const String keyApplicationRecords = 'benivo_application_records';
+
+  // General civic disclaimer
+  static const String disclaimerText =
+      'BENIVO is an independent guidance tool designed to help citizens '
+      'understand government service procedures and prepare required documents. '
+      'Always verify final fees, deadlines, and submissions on the official '
+      'government portal.';
+}

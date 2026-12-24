@@ -1,0 +1,96 @@
+import 'package:benivo/app.dart';
+import 'package:benivo/core/routes/app_routes.dart';
+import 'package:benivo/core/services/local_storage_service.dart';
+import 'package:benivo/data/models/application_record.dart';
+import 'package:benivo/data/repositories/service_repository.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('ServiceRepository', () {
+    final repo = ServiceRepository();
+
+    test('loads seeded categories and services', () {
+      expect(repo.getCategories(), isNotEmpty);
+      expect(repo.getAllServices(), isNotEmpty);
+      expect(repo.getPopularServices(), isNotEmpty);
+    });
+
+    test('filters services by query and category', () {
+      final passport = repo.searchServices(query: 'passport');
+      expect(passport, isNotEmpty);
+      expect(passport.first.id, 'passport-renewal');
+
+      final transport = repo.searchServices(categoryId: 'transport');
+      expect(transport, isNotEmpty);
+      expect(
+        transport.every((service) => service.categoryId == 'transport'),
+        isTrue,
+      );
+    });
+  });
+
+  group('ApplicationRecord', () {
+    test('calculates progress and round-trips JSON', () {
+      final record = ApplicationRecord(
+        id: 'rec-1',
+        serviceId: 'passport-renewal',
+        startedAt: DateTime(2026, 12, 24),
+        checkedDocumentIds: const ['doc-old-passport'],
+        completedStepOrders: const [1],
+        status: ApplicationStatus.preparing,
+        notes: 'Appointment booked',
+      );
+
+      expect(
+        record.calculateProgress(totalDocuments: 2, totalSteps: 2),
+        closeTo(0.5, 0.001),
+      );
+
+      final restored = ApplicationRecord.fromJson(record.toJson());
+      expect(restored.id, record.id);
+      expect(restored.serviceId, record.serviceId);
+      expect(restored.checkedDocumentIds, record.checkedDocumentIds);
+      expect(restored.completedStepOrders, record.completedStepOrders);
+      expect(restored.status, ApplicationStatus.preparing);
+      expect(restored.notes, 'Appointment booked');
+    });
+  });
+
+  group('BenivoApp navigation', () {
+    testWidgets('renders home shell and switches bottom navigation tabs',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'benivo_onboarding_complete': true,
+      });
+      final storage = await LocalStorageService.init();
+
+      await tester.pumpWidget(
+        BenivoApp(
+          storage: storage,
+          initialRoute: AppRoutes.home,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('BENIVO'), findsOneWidget);
+      expect(find.text('Service Categories'), findsOneWidget);
+
+      await tester.tap(find.text('Services'));
+      await tester.pumpAndSettle();
+      expect(find.text('Government Services'), findsOneWidget);
+
+      await tester.tap(find.text('Tracker'));
+      await tester.pumpAndSettle();
+      expect(find.text('Procedure Tracker'), findsOneWidget);
+
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      expect(find.text('Profile & Settings'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+  });
+}
